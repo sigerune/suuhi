@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数秘術 運命カルテ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+.container{max-width:720px;margin:0 auto}
+h1{font-size:24px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
+.subtitle{font-size:14px;color:#666;margin-bottom:2rem}
+.section{background:#fff;border:1px solid #e5e3dc;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.section-title{font-size:16px;font-weight:500;color:#1a1a1a;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:13px;color:#666}
+.form-group input{width:100%;padding:8px 10px;border:1px solid #d0cec7;border-radius:8px;font-size:14px;outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:#8b82d0}
+.btn-calc{width:100%;padding:12px;font-size:15px;font-weight:500;border-radius:8px;cursor:pointer;background:#eeecfc;color:#3c3489;border:1px solid #afa9ec;margin-top:4px;transition:opacity .2s}
+.btn-calc:hover{opacity:0.8}
+.result-hidden{display:none}
+.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:1rem}
+.num-card{background:#f5f4f0;border-radius:8px;padding:1rem;text-align:center}
+.num-card .label{font-size:12px;color:#888;margin-bottom:6px}
+.num-card .num{font-size:32px;font-weight:500;color:#1a1a1a}
+.num-card .numname{font-size:12px;color:#666;margin-top:2px}
+.num-card .calc-detail{font-size:11px;color:#aaa;margin-top:4px;font-family:monospace;word-break:break-all}
+.desc-block{margin-top:1rem;font-size:14px;line-height:1.7;color:#1a1a1a}
+.desc-block h4{font-size:14px;font-weight:500;margin:12px 0 4px;color:#1a1a1a}
+.desc-block p{color:#333}
+.conflict-box{background:#fff8ec;border-left:3px solid #f0a500;padding:1rem;margin-top:1rem;font-size:14px;line-height:1.7;color:#1a1a1a;border-radius:0 8px 8px 0}
+.pinnacle-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem}
+.pin-card{background:#f5f4f0;border-radius:8px;padding:1rem}
+.pin-card .p-age{font-size:12px;color:#888;margin-bottom:4px}
+.pin-card .p-num{font-size:28px;font-weight:500;color:#1a1a1a}
+.pin-card .p-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;margin:4px 0;background:#e1f5ee;color:#085041}
+.pin-card .p-desc{font-size:13px;line-height:1.6;color:#333;margin-top:8px}
+.road-block{font-size:14px;line-height:1.8;color:#1a1a1a}
+.err{color:#c0392b;font-size:13px;margin-top:8px;display:none}
+.badge-purple{background:#eeedfe;color:#3c3489;font-size:12px;padding:2px 8px;border-radius:6px;margin-right:4px}
+@media(max-width:480px){.form-row,.form-row.three,.pinnacle-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff}button{display:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>✦ 数秘術 運命カルテ</h1>
+<p class="subtitle">生年月日・出生時間・本名を入力して、あなただけの運命カルテを生成します</p>
+
+<div class="section">
+  <p class="section-title">👤 相談者情報を入力</p>
+  <div class="form-row three">
+    <div class="form-group">
+      <label>生まれた年（西暦）</label>
+      <input type="number" id="year" placeholder="例: 1995" min="1900" max="2099">
+    </div>
+    <div class="form-group">
+      <label>月</label>
+      <input type="number" id="month" placeholder="例: 12" min="1" max="12">
+    </div>
+    <div class="form-group">
+      <label>日</label>
+      <input type="number" id="day" placeholder="例: 25" min="1" max="31">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>出生時（24時間） ※不明なら12</label>
+      <input type="number" id="hour" placeholder="例: 14" min="0" max="23" value="12">
+    </div>
+    <div class="form-group">
+      <label>出生分 ※不明なら0</label>
+      <input type="number" id="minute" placeholder="例: 35" min="0" max="59" value="0">
+    </div>
+  </div>
+  <div class="form-group" style="margin-bottom:12px">
+    <label>本名（ローマ字・大文字・スペース区切り）</label>
+    <input type="text" id="name" placeholder="例: YAMADA TARO" style="text-transform:uppercase">
+  </div>
+  <p class="err" id="err">⚠ 入力内容を確認してください（年・月・日・名前は必須です）</p>
+  <button class="btn-calc" onclick="calculate()">🔮 運命カルテを生成する</button>
+</div>
+
+<div id="result" class="result-hidden">
+
+<div class="section">
+  <p class="section-title">⭕ 第1章：4大コア・ナンバー</p>
+  <div class="num-grid" id="core-grid"></div>
+  <div class="desc-block" id="core-desc"></div>
+  <div class="conflict-box" id="conflict-box"></div>
+</div>
+
+<div class="section">
+  <p class="section-title">🕐 第2章：プラネタリー・エッセンス（出生時間）</p>
+  <div class="num-grid" id="time-grid"></div>
+  <div class="desc-block" id="time-desc"></div>
+</div>
+
+<div class="section">
+  <p class="section-title">📈 第3章：人生の4大周期（ピナクル・ナンバー）</p>
+  <div class="pinnacle-grid" id="pin-grid"></div>
+</div>
+
+<div class="section">
+  <p class="section-title">🗺 第4章：総合鑑定・ロードマップ</p>
+  <div class="road-block" id="road-block"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const VOWELS="AEIOU";
+const CONSONANTS="BCDFGHJKLMNPQRSTVWXYZ";
+const PYTHAGOREAN={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
+
+function reduce(n,keepMaster=true){
+  if(keepMaster&&(n===11||n===22||n===33))return n;
+  if(n<10)return n;
+  let s=0;String(n).split('').forEach(d=>s+=parseInt(d));
+  return reduce(s,keepMaster);
+}
+function sumDigits(s){return s.split('').reduce((a,c)=>a+(isNaN(c)?0:parseInt(c)),0);}
+
+function lifePathCalc(y,m,d){
+  const digits=String(y)+String(m).padStart(2,'0')+String(d).padStart(2,'0');
+  let s=0;digits.split('').forEach(c=>s+=parseInt(c));
+  while(s>9&&s!==11&&s!==22&&s!==33)s=reduce(s);
+  return{num:s,detail:digits.split('').join('+')+'='+sumDigits(digits)+'→'+s};
+}
+function vowelSum(name){
+  const letters=name.replace(/[^A-Z]/g,'').split('');
+  let s=0,detail=[];
+  letters.forEach(l=>{if(VOWELS.includes(l)){s+=PYTHAGOREAN[l];detail.push(l+'('+PYTHAGOREAN[l]+')');}});
+  const r=reduce(s);
+  return{num:r,raw:s,detail:detail.join('+')+( detail.length?'='+s+'→'+r:'（母音なし）')};
+}
+function consSum(name){
+  const letters=name.replace(/[^A-Z]/g,'').split('');
+  let s=0,detail=[];
+  letters.forEach(l=>{if(CONSONANTS.includes(l)){s+=PYTHAGOREAN[l];detail.push(l+'('+PYTHAGOREAN[l]+')');}});
+  const r=reduce(s);
+  return{num:r,raw:s,detail:detail.join('+')+( detail.length?'='+s+'→'+r:'（子音なし）')};
+}
+
+const NM={
+  1:{name:"開拓者・リーダー",core:"独立心・先駆性・自立",shadow:"孤独・頑固・傲慢",lp:"自らの道を切り拓く宿命。リーダーシップと独立心が人生の軸となります。",soul:"内なる情熱は常に「自分らしさ」を追求すること。誰にも縛られたくないという本音があります。",pers:"外の世界には意志が強く自信に満ちた印象を与えます。",dest:"社会に新しいものをもたらすことが使命です。"},
+  2:{name:"調和者・協調者",core:"感受性・協調・直感",shadow:"依存・優柔不断・過敏",lp:"人と人をつなぐ橋渡し役。パートナーシップと外交力が人生の核心です。",soul:"本音は平和と調和を求め、誰かと深く繋がっていたいという願望があります。",pers:"外からは温和で穏やか、気配り上手に見られます。",dest:"協力と奉仕によって世界をより良くすることが使命です。"},
+  3:{name:"表現者・創造家",core:"創造性・社交性・表現",shadow:"散漫・表面的・無責任",lp:"自己表現と創造が人生テーマ。芸術・言葉・コミュニケーションで輝きます。",soul:"内心は明るく楽しいことが大好き。自分の感情や才能を世界に見せたいという欲求があります。",pers:"外では明るく活気があり、人々を魅了する存在です。",dest:"喜びと創造で人の心を豊かにすることが使命です。"},
+  4:{name:"建築者・実務家",core:"堅実・秩序・忍耐",shadow:"頑固・融通が利かない・閉鎖的",lp:"地道な努力と堅実さで土台を築く人生。秩序と実直さがあなたの強みです。",soul:"本音は安定した生活と確固たる基盤を求めています。コツコツ積み上げることに満足を感じます。",pers:"外からは真面目で信頼できる、頼もしい人物に見えます。",dest:"社会の基盤を固め、信頼される存在になることが使命です。"},
+  5:{name:"自由人・探求者",core:"自由・変化・冒険",shadow:"衝動的・無責任・不安定",lp:"変化と自由の中で成長する人生。旅・多様な経験・革新があなたを輝かせます。",soul:"本音は枠に縛られることへの抵抗。常に新しい刺激と自由を渇望しています。",pers:"外からは活気があり、魅力的で話題の尽きない人に見えます。",dest:"変化を体現し、人々に自由の大切さを伝えることが使命です。"},
+  6:{name:"愛護者・奉仕者",core:"愛・責任・家族・美",shadow:"干渉・自己犠牲・完璧主義",lp:"愛と責任を中心に生きる人生。家族・コミュニティへの奉仕が最大の充実感をもたらします。",soul:"本音は誰かの役に立ちたい、愛されたいという深い欲求。美しいものに囲まれて生きたいと感じています。",pers:"外からは温かく誠実、頼りがいのある人に見えます。",dest:"愛と調和で周囲を癒し、美しい世界を創ることが使命です。"},
+  7:{name:"探求者・求道者",core:"知性・内省・霊性",shadow:"孤立・冷淡・猜疑心",lp:"深い洞察と精神的探求が人生の軸。知識・哲学・神秘への関心が人生を豊かにします。",soul:"本音は物事の本質を理解したいという渇望。表面的な関係より、深い真実を求めています。",pers:"外からは神秘的で知的、近寄りがたい雰囲気があります。",dest:"真理の探求と知恵の共有で人々を導くことが使命です。"},
+  8:{name:"達成者・権力者",core:"野心・権力・物質的成功",shadow:"支配欲・物質主義・強引さ",lp:"大きな成功と影響力を手にする宿命。ビジネスと物質世界での達成があなたを輝かせます。",soul:"本音は認められたい、大きな力を持ちたいという欲求。成功によって安心感を得ようとします。",pers:"外からは力強く有能、存在感のある人物に見られます。",dest:"権力と資源を使って社会に大きな変化をもたらすことが使命です。"},
+  9:{name:"人道主義者・完成者",core:"普遍的な愛・智慧・奉仕",shadow:"距離感・殉教者意識・執着",lp:"全人類への愛と奉仕が人生のテーマ。広い視野と慈悲の心で世界を動かします。",soul:"本音は世界をより良くしたい、深く愛したいという気持ち。しかし近い関係より遠くを愛する傾向も。",pers:"外からは博愛的で魅力的、理想主義者に見えます。",dest:"人類全体への奉仕と智慧の伝承が使命です。"},
+  11:{name:"直感の達人（マスター11）",core:"高い直感・啓示・霊感",shadow:"神経過敏・現実逃避・二重性",lp:"マスターナンバー11。直感と霊感で人々を照らす灯台のような存在です。",soul:"本音は霊的な次元とつながり、世界に光をもたらしたいという崇高な願望。",pers:"外からはカリスマ的で神秘的、特別なオーラがあります。",dest:"精神的な啓蒙と高次の真理の伝達が使命です。"},
+  22:{name:"マスタービルダー（マスター22）",core:"大きな夢・実践力・現実化",shadow:"プレッシャー・過負荷・挫折恐怖",lp:"マスターナンバー22。壮大なビジョンを現実に変える力を持つ人生です。",soul:"本音は世界を変えたいという壮大な夢。その重さに押しつぶされそうになることも。",pers:"外からは有能で信頼でき、大きなことをやりとげる人に見えます。",dest:"大規模なシステムや組織を通じて世界を変えることが使命です。"},
+  33:{name:"マスターティーチャー（マスター33）",core:"無条件の愛・癒し・教え",shadow:"自己犠牲・殉教者・燃え尽き",lp:"マスターナンバー33。無条件の愛と癒しの使命を持つ人生です。",soul:"本音は全てのものを愛し救いたいという純粋な願い。",pers:"外からは聖人のような慈悲深さと包容力を感じさせます。",dest:"愛と癒しの教えを世界に広めることが最高の使命です。"}
+};
+
+const PM={
+  1:{theme:"独立と開始",desc:"自分の力で新しい道を開く時期。主体性を持って行動することが試練であり成長です。"},
+  2:{theme:"協調とパートナーシップ",desc:"人間関係の中で忍耐と協調を学ぶ時期。感情の繊細さが試されます。"},
+  3:{theme:"自己表現と創造",desc:"才能を発揮し、喜びを通じて成長する時期。社交性と表現力が開花します。"},
+  4:{theme:"勤勉と基盤構築",desc:"地道な努力と忍耐が求められる時期。土台をしっかり築くことが重要です。"},
+  5:{theme:"変化と自由",desc:"変化や予期せぬ転換期。柔軟な適応力と冒険心が成長の鍵となります。"},
+  6:{theme:"愛と責任",desc:"家族や愛する人への責任が中心となる時期。奉仕と愛情深さが試されます。"},
+  7:{theme:"内省と精神的成長",desc:"孤独や内省を通じて深い知恵を得る時期。精神的・知的探求が深まります。"},
+  8:{theme:"物質的達成と権力",desc:"キャリアと経済面での大きな達成が訪れる時期。力の使い方が問われます。"},
+  9:{theme:"完成と手放し",desc:"あるものを手放し、次のサイクルへ移行する時期。人道的奉仕と慈悲が鍵です。"},
+  11:{theme:"霊的覚醒とインスピレーション",desc:"強い直感と霊的な体験に満ちた時期。高次の目的に気づき始めます。"},
+  22:{theme:"壮大な夢の実現",desc:"大きなビジョンを実現する力が備わる時期。歴史に残る仕事ができます。"},
+  33:{theme:"無条件の愛と教え",desc:"癒しと愛の教師となる時期。深い慈悲と奉仕が人生を彩ります。"}
+};
+
+const HM={1:"先頭に立ち新しいことを始める推進力があります。20〜30代は特にリーダーシップを発揮するチャンスに恵まれます。",2:"繊細な感受性と対人スキルが光ります。パートナーや仲間と力を合わせることで前半期に大きく飛躍できます。",3:"明るさと創造性で人を引きつける力があります。表現活動や社交の場で頭角を現します。",4:"勤勉さと計画性が評価される前半期。コツコツ積み上げることで強い土台が生まれます。",5:"変化への適応力と行動力が武器です。多様な経験を積みながら自分の核を見つけます。",6:"愛情深さと責任感が人から慕われる源泉。家族や周囲への奉仕が自己成長につながります。",7:"深い分析力と内省力が光ります。前半は独自の専門性を磨く時間として使うのが最適です。",8:"野心と実行力が前半期を引っ張ります。ビジネスや競争の世界で頭角を現しやすいです。",9:"広い視野と共感力が才能の源。人道的・教育的な活動で前半期に影響力を発揮します。"};
+
+const MM={1:"40代以降、自分だけの独自分野を確立する力が開花します。パイオニア精神が人生後半を輝かせます。",2:"晩年に向かうほど癒しと共感の力が深まります。人と人を結ぶ役割が天職となります。",3:"後半期に創造的才能が一段と花開きます。芸術・執筆・表現などで真の輝きを見せます。",4:"40代以降に実績と信頼が積み重なります。長年の努力が実を結ぶ充実した後半期となります。",5:"後半期に自由と革新への欲求が爆発します。変化をリードする役割で人生が輝きます。",6:"晩年に向けて癒し・教育・愛のエネルギーが高まります。次世代を育てることが使命になります。",7:"精神的・哲学的な探求が後半期に本格化します。深い智慧と洞察で周囲を導く存在になります。",8:"後半期に大きな経済的・社会的影響力を発揮します。リーダーとして組織を牽引します。",9:"晩年に向けて人道的使命が明確になります。愛と奉仕で多くの人の心に残る存在となります。"};
+
+function numCard(label,num,name,detail){
+  return`<div class="num-card"><div class="label">${label}</div><div class="num">${num}</div><div class="numname">${name}</div><div class="calc-detail">${detail}</div></div>`;
+}
+function pinCard(period,age,num,calcDetail){
+  const m=PM[num]||{theme:"変容と成長",desc:"この時期は変化と成長のエネルギーが流れています。"};
+  return`<div class="pin-card"><div class="p-age">${period}（${age}）</div><div class="p-num">${num}</div><span class="p-tag">${m.theme}</span><div class="p-desc">${m.desc}</div><div style="font-size:11px;color:#aaa;margin-top:6px;font-family:monospace">${calcDetail}</div></div>`;
+}
+
+function calculate(){
+  const y=parseInt(document.getElementById('year').value||0);
+  const m=parseInt(document.getElementById('month').value||0);
+  const d=parseInt(document.getElementById('day').value||0);
+  const h=parseInt(document.getElementById('hour').value)||12;
+  const min=parseInt(document.getElementById('minute').value)||0;
+  const rawName=document.getElementById('name').value.toUpperCase().trim();
+  const errEl=document.getElementById('err');
+  if(!y||!m||!d||!rawName){errEl.style.display='block';return;}
+  errEl.style.display='none';
+
+  const lp=lifePathCalc(y,m,d);
+  const soul=vowelSum(rawName);
+  const pers=consSum(rawName);
+  const destRaw=soul.raw+pers.raw;
+  const destNum=reduce(destRaw);
+
+  const lpM=NM[lp.num]||NM[reduce(lp.num)]||{};
+  const soulM=NM[soul.num]||NM[reduce(soul.num)]||{};
+  const persM=NM[pers.num]||NM[reduce(pers.num)]||{};
+  const destM=NM[destNum]||NM[reduce(destNum)]||{};
+
+  document.getElementById('core-grid').innerHTML=
+    numCard("ライフパスナンバー",lp.num,lpM.name||'',lp.detail)+
+    numCard("ソウルナンバー",soul.num,soulM.name||'',soul.detail)+
+    numCard("パーソナリティナンバー",pers.num,persM.name||'',pers.detail)+
+    numCard("ディスティニーナンバー",destNum,destM.name||'','ソウル'+soul.num+'＋ペルソナ'+pers.num+'='+destRaw+'→'+destNum);
+
+  document.getElementById('core-desc').innerHTML=
+    '<h4>ライフパス（'+lp.num+'）の傾向</h4><p>'+(lpM.lp||'')+'</p>'+
+    '<h4>ソウル（'+soul.num+'）の本音</h4><p>'+(soulM.soul||'')+'</p>'+
+    '<h4>パーソナリティ（'+pers.num+'）の外面</h4><p>'+(persM.pers||'')+'</p>'+
+    '<h4>ディスティニー（'+destNum+'）の使命</h4><p>'+(destM.dest||'')+'</p>';
+
+  let conflict='';
+  if(lp.num!==soul.num){
+    conflict+='<strong>思考と本音のギャップ（ライフパス'+lp.num+' vs ソウル'+soul.num+'）：</strong><br>';
+    conflict+='ライフパス'+lp.num+'は「'+(lpM.core||'')+'」を人生の軸として歩もうとしますが、魂の奥底（ソウル'+soul.num+'）は「'+(soulM.core||'')+'」を渇望しています。この二つの方向性の違いが内なる葛藤を生みやすく、「頭では分かっているのに行動できない」という感覚につながることがあります。';
+  }
+  if(pers.num!==soul.num){
+    if(conflict)conflict+='<br><br>';
+    conflict+='<strong>外面と内面のギャップ（パーソナリティ'+pers.num+' vs ソウル'+soul.num+'）：</strong><br>';
+    conflict+='周囲からは「'+(persM.core||'')+'」の人として見られますが、内面では「'+(soulM.core||'')+'」を強く望んでいます。演じることに疲れたり、誰にも本当の自分を分かってもらえないという孤独感を抱きやすいかもしれません。';
+  }
+  if(!conflict)conflict='ライフパス・ソウル・パーソナリティのエネルギーが比較的調和しています。自分の内面と外見のギャップが少なく、ありのままで生きやすい構成です。';
+  document.getElementById('conflict-box').innerHTML='<strong>⚠ 心理的葛藤の分析</strong><br><br>'+conflict;
+
+  const hourNum=reduce(h===0?9:(h>9?reduce(h):h));
+  const minNum=reduce(min===0?9:(min>9?reduce(min):min));
+
+  document.getElementById('time-grid').innerHTML=
+    numCard("アワー・ナンバー（前半期）",hourNum,"30代までの行動パターン","出生時"+h+"時 → 還元 → "+hourNum)+
+    numCard("ミニッツ・ナンバー（後半期）",minNum,"40代以降に開花する才能","出生分"+min+"分 → 還元 → "+minNum);
+
+  document.getElementById('time-desc').innerHTML=
+    '<h4>アワー・ナンバー'+hourNum+'：人生前半の行動傾向</h4><p>'+(HM[hourNum]||'')+'</p>'+
+    '<h4>ミニッツ・ナンバー'+minNum+'：人生後半に開花する潜在才能</h4><p>'+(MM[minNum]||'')+'</p>';
+
+  const yearReduced=reduce(sumDigits(String(y)));
+  const p1=reduce(m+d);
+  const p2=reduce(d+yearReduced);
+  const p3=reduce(p1+p2);
+  const p4=reduce(m+yearReduced);
+  const firstEnd=36-lp.num;
+
+  document.getElementById('pin-grid').innerHTML=
+    pinCard("第1周期","誕生〜"+firstEnd+"歳頃",p1,"月("+m+")+日("+d+")="+(m+d)+"→"+p1)+
+    pinCard("第2周期",firstEnd+"〜"+(firstEnd+9)+"歳頃",p2,"日("+d+")+年還元("+yearReduced+")="+(d+yearReduced)+"→"+p2)+
+    pinCard("第3周期",(firstEnd+9)+"〜"+(firstEnd+18)+"歳頃",p3,"P1("+p1+")+P2("+p2+")="+(p1+p2)+"→"+p3)+
+    pinCard("第4周期","晩年",p4,"月("+m+")+年還元("+yearReduced+")="+(m+yearReduced)+"→"+p4);
+
+  document.getElementById('road-block').innerHTML=
+    'あなたの運命カルテを総合的に読み解きます。<br><br>'+
+    'あなたはライフパスナンバー<strong>'+lp.num+'（'+(lpM.name||'')+'）</strong>として生まれました。これはあなたの人生の大きな方向性を示しており、「'+(lpM.core||'')+'」というエネルギーがあなたの歩む道の本質です。しかし同時に、ソウルナンバー<strong>'+soul.num+'（'+(soulM.name||'')+'）</strong>という魂の奥底の声があります。あなたの内なる自己は「'+(soulM.core||'')+'」を深く渇望しているのです。<br><br>'+
+    'パーソナリティナンバー<strong>'+pers.num+'（'+(persM.name||'')+'）</strong>は、あなたが社会に見せている「外の顔」です。周囲の人々はあなたを「'+(persM.core||'')+'」のある人として認識しています。そしてディスティニーナンバー<strong>'+destNum+'（'+(destM.name||'')+'）</strong>は、この人生で果たすべき最終的な使命——「'+(destM.dest||'')+'」を示しています。<br><br>'+
+    '出生時間が語るあなたの時間的成長パターンも見逃せません。アワーナンバー<strong>'+hourNum+'</strong>が示すように、30代までの前半期において'+(HM[hourNum]||'').split('。')[0]+'。そして40代以降の後半期には、ミニッツナンバー<strong>'+minNum+'</strong>のエネルギーが覚醒し、'+(MM[minNum]||'').split('。')[0]+'。<br><br>'+
+    '人生の4大周期を見ると、第1周期（ピナクル'+p1+'）では「'+((PM[p1]||{theme:'変容'}).theme)+'」が主テーマとなります。若い頃から'+((PM[p1]||{desc:''}).desc)+'第2周期（ピナクル'+p2+'）に入ると「'+((PM[p2]||{theme:'成長'}).theme)+'」のテーマが訪れ、人生の方向性がさらに明確化します。第3周期（ピナクル'+p3+'）では「'+((PM[p3]||{theme:'達成'}).theme)+'」のエネルギーが流れ、人生の深みと成熟が増します。最後の第4周期（ピナクル'+p4+'）は「'+((PM[p4]||{theme:'完成'}).theme)+'」のテーマのもと、人生の集大成を迎えます。<br><br>'+
+    'あなたへのロードマップとして最も重要なことは、ライフパス（思考）とソウル（本音）のギャップを認識し、どちらかを犠牲にするのではなく、両方を統合した生き方を模索することです。外の世界ではパーソナリティ'+pers.num+'として振る舞いながら、内側のソウル'+soul.num+'の声にも耳を傾ける時間を持ってください。瞑想・日記・芸術表現など、内なる声と対話できる習慣があなたを内外の統合へと導きます。<br><br>'+
+    'ディスティニーナンバー'+destNum+'が指す使命は、あなたが最終的に向かうべき北極星です。急がなくて構いません。ピナクルの各周期が示す通り、あなたの人生は段階的に深まり、最後には必ず「自分らしい使命」の完成形が見えてきます。数秘術の教えは、あなたがすでに全ての答えを内側に持っているということです。このカルテがその声を聴くための道標となれば幸いです。';
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
